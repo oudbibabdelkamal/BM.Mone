@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BM_Mone - Solution Digitale pour Bandes Mouchard GAB</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: linear-gradient(135deg, #0c4a6e 0%, #0891b2 100%);
+            color: white;
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #0c4a6e 0%, #0891b2 50%, #06b6d4 100%);
+            color: white;
+            padding: 150px 2rem 100px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"><path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".1" fill="%23ffffff"/></svg>') no-repeat bottom;
+            background-size: cover;
+            opacity: 0.1;
+        }
+
+        .hero-content {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 1s ease;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            animation: fadeInUp 1s ease 0.2s backwards;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            animation: fadeInUp 1s ease 0.4s backwards;
+        }
+
+        .btn {
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: white;
+            color: #0c4a6e;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 2px solid white;
+        }
+
+        .btn-secondary:hover {
+            background: white;
+            color: #0c4a6e;
+        }
+
+        /* Stats Section */
+        .stats {
+            background: #f8fafc;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .stats-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #0891b2;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #64748b;
+            font-size: 1.1rem;
+        }
+
+        /* Benefits Section */
+        .benefits {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: #0c4a6e;
+            margin-bottom: 1rem;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #64748b;
+            font-size: 1.2rem;
+            margin-bottom: 3rem;
+        }
+
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .benefit-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            border-left: 4px solid #0891b2;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+        }
+
+        .benefit-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
+        .benefit-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .benefit-card h3 {
+            color: #0c4a6e;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .benefit-card p {
+            color: #64748b;
+            line-height: 1.8;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            padding: 5rem 2rem;
+        }
+
+        .steps-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .step {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #0891b2, #06b6d4);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 1.5rem;
+        }
+
+        .step h3 {
+            color: #0c4a6e;
+            margin-bottom: 1rem;
+        }
+
+        /* Pricing */
+        .pricing {
+            padding: 5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .pricing-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .pricing-card {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .pricing-card:hover {
+            transform: translateY(-10px);
+            border-color: #0891b2;
+        }
+
+        .pricing-card.featured {
+            background: linear-gradient(135deg, #0c4a6e 0%, #0891b2 100%);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .pricing-card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .pricing-card.featured h3 {
+            color: white;
+        }
+
+        .price {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #0891b2;
+            margin: 1.5rem 0;
+        }
+
+        .pricing-card.featured .price {
+            color: white;
+        }
+
+        .pricing-features {
+            list-style: none;
+            margin: 2rem 0;
+            text-align: left;
+        }
+
+        .pricing-features li {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .pricing-card.featured .pricing-features li {
+            border-bottom-color: rgba(255,255,255,0.2);
+        }
+
+        .pricing-features li::before {
+            content: "✓ ";
+            color: #0891b2;
+            font-weight: bold;
+            margin-right: 0.5rem;
+        }
+
+        .pricing-card.featured .pricing-features li::before {
+            color: #fbbf24;
+        }
+
+        /* Contact Section */
+        .contact {
+            background: linear-gradient(135deg, #0c4a6e 0%, #0891b2 100%);
+            color: white;
+            padding: 5rem 2rem;
+            text-align: center;
+        }
+
+        .contact-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .contact h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .contact p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+        }
+
+        .contact-form {
+            display: grid;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .form-group {
+            display: grid;
+            gap: 0.5rem;
+            text-align: left;
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .contact-form textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        /* Footer */
+        footer {
+            background: #0c4a6e;
+            color: white;
+            padding: 3rem 2rem 1rem;
+            text-align: center;
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: #06b6d4;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .footer-section a:hover {
+            color: white;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            width: 40px;
+            height: 40px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover {
+            background: #06b6d4;
+            transform: translateY(-3px);
+        }
+
+        .copyright {
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 2rem;
+            margin-top: 2rem;
+            color: rgba(255,255,255,0.6);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <nav>
+            <div class="logo">BM_Mone</div>
+            <ul class="nav-links">
+                <li><a href="#accueil">Accueil</a></li>
+                <li><a href="#avantages">Avantages</a></li>
+                <li><a href="#fonctionnement">Fonctionnement</a></li>
+                <li><a href="#tarifs">Tarifs</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="accueil">
+        <div class="hero-content">
+            <h1>Révolutionnez la Gestion des Litiges GAB</h1>
+            <p>BM_Mone digitalise et archive instantanément vos bandes mouchard pour résoudre les litiges en secondes, garantir la conformité BAM et transformer vos réclamations en revenus.</p>
+            <div class="cta-buttons">
+                <a href="#contact" class="btn btn-primary">Demander une Démo</a>
+                <a href="#avantages" class="btn btn-secondary">En Savoir Plus</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Section -->
+    <section class="stats">
+        <div class="stats-container">
+            <div class="stat-card">
+                <div class="stat-number">90%</div>
+                <div class="stat-label">Réduction Charge Administrative</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">2 min</div>
+                <div class="stat-label">Résolution de Litige</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">100%</div>
+                <div class="stat-label">Conformité Réglementaire</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Disponibilité du Système</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Benefits Section -->
+    <section class="benefits" id="avantages">
+        <h2 class="section-title">6 Avantages Clés pour Votre Banque</h2>
+        <p class="section-subtitle">Transformez la gestion des réclamations en opportunité de croissance</p>
+        
+        <div class="benefits-grid">
+            <div class="benefit-card">
+                <div class="benefit-icon">😊</div>
+                <h3>Satisfaction Client Maximale</h3>
+                <p>Fini le calvaire des litiges : vos clients reçoivent leur copie de bande mouchard certifiée en quelques secondes via l'agence ou GAB. Transparence et confiance restaurées.</p>
+            </div>
+
+            <div class="benefit-card">
+                <div class="benefit-icon">💰</div>
+                <h3>Nouveau Flux de Revenus</h3>
+                <p>Générez nouvelles commissions  en facturant 5 à 6 DH par copie fournie. Chaque réclamation devient une opportunité de revenus récurrents.</p>
+            </div>
+
+            <div class="benefit-card">
+                <div class="benefit-icon">📊</div>
+                <h3>Intelligence des Données</h3>
+                <p>Accédez à des statistiques en temps réel : taux de litiges par GAB, horaires à risque, comportements frauduleux. Optimisez votre parc ATM avec des données exploitables.</p>
+            </div>
+
+            <div class="benefit-card">
+                <div class="benefit-icon">⚡</div>
+                <h3>Réponse Instantanée aux Chargebacks</h3>
+                <p>Conformité Visa/Mastercard garantie avec preuves électroniques certifiées en quelques secondes. Réduisez drastiquement les pertes liées aux chargebacks internationaux.</p>
+            </div>
+
+            <div class="benefit-card">
+                <div class="benefit-icon">📋</div>
+                <h3>Zéro Gestion Administrative</h3>
+                <p>Automatisation complète du processus : recherche, extraction, certification et envoi au client. Libérez vos équipes pour des tâches à plus forte valeur ajoutée.</p>
+            </div>
+
+            <div class="benefit-card">
+                <div class="benefit-icon">✅</div>
+                <h3>Conformité Réglementaire BAM</h3>
+                <p>Respect automatique des délais légaux (72h) et exigences des systèmes internationaux. Éliminez les risques de pénalités et sanctions.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works" id="fonctionnement">
+        <h2 class="section-title">Comment Ça Marche ?</h2>
+        <p class="section-subtitle">Un processus simple en 4 étapes</p>
+        
+        <div class="steps-container">
+            <div class="step">
+                <div class="step-number">1</div>
+                <h3>Digitalisation Automatique</h3>
+                <p>Chaque bande mouchard est numérisée et indexée automatiquement dès son impression au GAB</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">2</div>
+                <h3>Archivage Sécurisé</h3>
+                <p>Stockage électronique crypté conforme aux normes bancaires avec traçabilité complète</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">3</div>
+                <h3>Recherche Instantanée</h3>
+                <p>Localisation en 2 secondes grâce à BM_Mone</p>
+            </div>
+
+            <div class="step">
+                <div class="step-number">4</div>
+                <h3>Fourniture Certifiée</h3>
+                <p>Génération automatique d'une copie certifiée avec impression sur GAB</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section class="pricing" id="tarifs">
+        <h2 class="section-title">Nos Formules</h2>
+        <p class="section-subtitle">Choisissez la solution adaptée à votre infrastructure</p>
+        
+        <div class="pricing-cards">
+            <div class="pricing-card">
+                <h3>Starter</h3>
+                <div class="price">Sur Devis</div>
+                <p>Pour banques avec 10-50 GAB</p>
+                <ul class="pricing-features">
+                    <li>Digitalisation automatique</li>
+                    <li>Recherche instantanée</li>
+                    <li>Support email</li>
+                    <li>Statistiques basiques</li>
+                </ul>
+                <a href="#contact" class="btn btn-secondary">Contactez-nous</a>
+            </div>
+
+            <div class="pricing-card featured">
+                <h3>Professional</h3>
+                <div class="price">Sur Devis</div>
+                <p>Pour banques avec 50-200 GAB</p>
+                <ul class="pricing-features">
+                    <li>Tout du plan Starter</li>
+                    <li>API d'intégration</li>
+                    <li>Tableaux de bord avancés</li>
+                    <li>Support prioritaire 24/7</li>
+                    <li>Formation personnalisée</li>
+                </ul>
+                <a href="#contact" class="btn btn-primary">Demander une Démo</a>
+            </div>
+
+            <div class="pricing-card">
+                <h3>Enterprise</h3>
+                <div class="price">Sur Devis</div>
+                <p>Pour banques avec +200 GAB</p>
+                <ul class="pricing-features">
+                    <li>Tout du plan Professional</li>
+                    <li>IA de détection fraude</li>
+                    <li>Multi-sites</li>
+                    <li>Account manager dédié</li>
+                    <li>SLA personnalisé</li>
+                    <li>Développements sur mesure</li>
+                </ul>
+                <a href="#contact" class="btn btn-secondary">Contactez-nous</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact" id="contact">
+        <div class="contact-content">
+            <h2>Prêt à Transformer Vos Réclamations en Opportunités ?</h2>
+            <p>Contactez-nous dès aujourd'hui pour une démonstration personnalisée et découvrez comment BM_Mone peut révolutionner votre gestion des litiges GAB.</p>
+            
+            <form class="contact-form">
+                <div class="form-group">
+                    <input type="text" placeholder="Nom complet *" required>
+                </div>
+                <div class="form-group">
+                    <input type="email" placeholder="Email professionnel *" required>
+                </div>
+                <div class="form-group">
+                    <input type="tel" placeholder="Téléphone *" required>
+                </div>
+                <div class="form-group">
+                    <input type="text" placeholder="Banque / Organisation">
+                </div>
+                <div class="form-group">
+                    <textarea placeholder="Votre message (nombre de GAB, besoins spécifiques...)"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Demander une Démo Gratuite</button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3>BM_Mone</h3>
+                <p>La solution digitale marocaine pour la gestion intelligente des bandes mouchard GAB.</p>
+                <div class="social-links">
+                    <a href="#" title="LinkedIn">in</a>
+                    <a href="#" title="Facebook">f</a>
+                    <a href="#" title="Twitter">𝕏</a>
+                </div>
+            </div>
+
+            <div class="footer-section">
+                <h3>Solutions</h3>
+                <a href="#avantages">Avantages</a>
+                <a href="#fonctionnement">Comment ça marche</a>
+                <a href="#tarifs">Tarification</a>
+                <a href="#">Études de cas</a>
+            </div>
+
+            <div class="footer-section">
+                <h3>Entreprise</h3>
+                <a href="#">À propos</a>
+                <a href="#">Carrières</a>
+                <a href="#">Presse</a>
+                <a href="#">Partenaires</a>
+            </div>
+
+            <div class="footer-section">
+                <h3>Contact</h3>
+                <p>📧 contact@bm-mone.ma</p>
+                <p>📞 +212 615238124</p>
+                <p>📍 Casablanca, Maroc</p>
+            </div>
+        </div>
+
+        <div class="copyright">
+            <p>&copy; 2025 BM_Mone. Tous droits réservés. | <a href="#" style="color: inherit;">Politique de confidentialité</a> | <a href="#" style="color: inherit;">Mentions légales</a></p>
+        </div>
+    </footer>
+
+    <script>
+        // Smooth scrolling
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Form submission
+        document.querySelector('.contact-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Merci pour votre demande ! Notre équipe vous contactera sous 24h.');
+            this.reset();
+        });
+
+        // Animation on scroll
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver(function(entries) {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.benefit-card, .step, .pricing-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(20px)';
+            el.style.transition = 'all 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
