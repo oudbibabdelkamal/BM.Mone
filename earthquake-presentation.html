@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Présentation 3D - Les Tremblements de Terre</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        #ui-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .slide-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            max-width: 900px;
+            padding: 3rem;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .slide-content.active {
+            opacity: 1;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(239, 68, 68, 0.3);
+        }
+
+        h2 {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #fbbf24;
+        }
+
+        p {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+            color: #e2e8f0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(59, 130, 246, 0.1);
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 2px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #3b82f6;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #94a3b8;
+        }
+
+        .magnitude-scale {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .magnitude-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid;
+        }
+
+        .magnitude-item.low { border-color: #10b981; }
+        .magnitude-item.medium { border-color: #f59e0b; }
+        .magnitude-item.high { border-color: #ef4444; }
+
+        .magnitude-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            min-width: 80px;
+        }
+
+        .magnitude-desc {
+            text-align: left;
+            font-size: 1.1rem;
+        }
+
+        .navigation {
+            position: fixed;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1rem;
+            pointer-events: all;
+            z-index: 20;
+        }
+
+        .nav-btn {
+            padding: 1rem 2rem;
+            background: rgba(59, 130, 246, 0.9);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .nav-btn:hover {
+            background: #3b82f6;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.4);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .slide-indicator {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            background: rgba(15, 23, 42, 0.8);
+            padding: 1rem 1.5rem;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .info-list {
+            text-align: left;
+            margin-top: 1.5rem;
+        }
+
+        .info-list li {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            padding-left: 2rem;
+            position: relative;
+        }
+
+        .info-list li::before {
+            content: "🔸";
+            position: absolute;
+            left: 0;
+        }
+
+        .wave-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .wave-card {
+            background: rgba(139, 92, 246, 0.1);
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .wave-card h3 {
+            color: #a78bfa;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2.5rem; }
+            h2 { font-size: 2rem; }
+            p { font-size: 1.1rem; }
+            .slide-content { padding: 2rem; max-width: 90%; }
+        }
+    </style>
+</head>
+<body>
+    <div id="canvas-container"></div>
+    
+    <div id="ui-overlay">
+        <div class="slide-indicator">
+            <span id="current-slide">1</span> / <span id="total-slides">8</span>
+        </div>
+
+        <!-- Slide 1: Introduction -->
+        <div class="slide-content active" data-slide="1">
+            <h1>🌍 Les Tremblements de Terre</h1>
+            <p style="font-size: 1.5rem; margin-top: 2rem;">Une Exploration Interactive en 3D</p>
+            <p style="margin-top: 2rem;">Découvrez les forces titanesques qui façonnent notre planète</p>
+        </div>
+
+        <!-- Slide 2: Qu'est-ce qu'un séisme? -->
+        <div class="slide-content" data-slide="2">
+            <h2>Qu'est-ce qu'un Tremblement de Terre ?</h2>
+            <p>Un tremblement de terre, ou séisme, est une secousse du sol résultant de la libération brusque d'énergie accumulée dans la croûte terrestre.</p>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">500 000+</div>
+                    <div class="stat-label">Séismes par an</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">100 000</div>
+                    <div class="stat-label">Séismes ressentis</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">100</div>
+                    <div class="stat-label">Séismes destructeurs</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Structure de la Terre -->
+        <div class="slide-content" data-slide="3">
+            <h2>Structure de la Terre</h2>
+            <ul class="info-list">
+                <li><strong>Croûte terrestre</strong> : 5-70 km d'épaisseur, couche externe rigide</li>
+                <li><strong>Manteau</strong> : 2 900 km, roches semi-fluides en mouvement</li>
+                <li><strong>Noyau externe</strong> : 2 200 km, fer et nickel liquides</li>
+                <li><strong>Noyau interne</strong> : 1 220 km de rayon, solide et extrêmement chaud</li>
+            </ul>
+            <p style="margin-top: 2rem; font-style: italic;">Les plaques tectoniques flottent sur le manteau comme des radeaux géants</p>
+        </div>
+
+        <!-- Slide 4: Plaques Tectoniques -->
+        <div class="slide-content" data-slide="4">
+            <h2>Les Plaques Tectoniques</h2>
+            <p>La croûte terrestre est divisée en plusieurs plaques rigides qui se déplacent constamment de quelques centimètres par an.</p>
+            <ul class="info-list">
+                <li><strong>Convergence</strong> : Les plaques se rapprochent et entrent en collision</li>
+                <li><strong>Divergence</strong> : Les plaques s'éloignent, créant de nouvelles croûtes</li>
+                <li><strong>Transformation</strong> : Les plaques glissent latéralement l'une contre l'autre</li>
+            </ul>
+            <p style="margin-top: 1.5rem;">C'est aux frontières de ces plaques que se produisent la majorité des séismes</p>
+        </div>
+
+        <!-- Slide 5: Échelle de Richter -->
+        <div class="slide-content" data-slide="5">
+            <h2>Échelle de Magnitude</h2>
+            <p>L'échelle de Richter mesure l'énergie libérée par un séisme</p>
+            <div class="magnitude-scale">
+                <div class="magnitude-item low">
+                    <div class="magnitude-value">< 4.0</div>
+                    <div class="magnitude-desc">
+                        <strong>Mineur</strong><br>
+                        Rarement ressenti, pas de dégâts
+                    </div>
+                </div>
+                <div class="magnitude-item low">
+                    <div class="magnitude-value">4.0-5.9</div>
+                    <div class="magnitude-desc">
+                        <strong>Léger</strong><br>
+                        Ressenti, dégâts mineurs possibles
+                    </div>
+                </div>
+                <div class="magnitude-item medium">
+                    <div class="magnitude-value">6.0-6.9</div>
+                    <div class="magnitude-desc">
+                        <strong>Fort</strong><br>
+                        Dégâts modérés dans les zones peuplées
+                    </div>
+                </div>
+                <div class="magnitude-item high">
+                    <div class="magnitude-value">7.0-7.9</div>
+                    <div class="magnitude-desc">
+                        <strong>Majeur</strong><br>
+                        Dégâts graves sur de grandes zones
+                    </div>
+                </div>
+                <div class="magnitude-item high">
+                    <div class="magnitude-value">≥ 8.0</div>
+                    <div class="magnitude-desc">
+                        <strong>Catastrophique</strong><br>
+                        Destruction massive, effets à grande échelle
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Ondes Sismiques -->
+        <div class="slide-content" data-slide="6">
+            <h2>Les Ondes Sismiques</h2>
+            <p>L'énergie d'un séisme se propage sous forme d'ondes à travers la Terre</p>
+            <div class="wave-types">
+                <div class="wave-card">
+                    <h3>Ondes P</h3>
+                    <p><strong>Primaires</strong></p>
+                    <p>Les plus rapides (6 km/s)</p>
+                    <p>Compression et dilatation</p>
+                    <p>Traversent solides et liquides</p>
+                </div>
+                <div class="wave-card">
+                    <h3>Ondes S</h3>
+                    <p><strong>Secondaires</strong></p>
+                    <p>Plus lentes (3.5 km/s)</p>
+                    <p>Mouvement de cisaillement</p>
+                    <p>Uniquement dans les solides</p>
+                </div>
+                <div class="wave-card">
+                    <h3>Ondes de Surface</h3>
+                    <p><strong>Love et Rayleigh</strong></p>
+                    <p>Les plus lentes</p>
+                    <p>Les plus destructrices</p>
+                    <p>Se propagent à la surface</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Prévention -->
+        <div class="slide-content" data-slide="7">
+            <h2>Prévention et Sécurité</h2>
+            <ul class="info-list">
+                <li><strong>Avant</strong> : Préparez un kit d'urgence, identifiez les zones sûres, fixez les meubles lourds</li>
+                <li><strong>Pendant</strong> : Abritez-vous sous une table solide, éloignez-vous des fenêtres, restez à l'intérieur</li>
+                <li><strong>Après</strong> : Vérifiez les blessures, coupez gaz et électricité si nécessaire, attendez les répliques</li>
+            </ul>
+            <p style="margin-top: 2rem; font-weight: 600; color: #fbbf24;">
+                🏗️ Les constructions parasismiques peuvent réduire les dégâts de 90%
+            </p>
+        </div>
+
+        <!-- Slide 8: Conclusion -->
+        <div class="slide-content" data-slide="8">
+            <h2>Conclusion</h2>
+            <p style="font-size: 1.4rem; margin-bottom: 2rem;">Les tremblements de terre sont des phénomènes naturels puissants qui nous rappellent que notre planète est vivante et en constante évolution.</p>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-number">🌍</div>
+                    <div class="stat-label">Planète Dynamique</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">🔬</div>
+                    <div class="stat-label">Science en Progrès</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">🏗️</div>
+                    <div class="stat-label">Prévention Essentielle</div>
+                </div>
+            </div>
+            <p style="margin-top: 2rem; font-style: italic;">Merci de votre attention !</p>
+        </div>
+    </div>
+
+    <div class="navigation">
+        <button class="nav-btn" id="prev-btn">← Précédent</button>
+        <button class="nav-btn" id="next-btn">Suivant →</button>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Three.js Scene Setup
+        let scene, camera, renderer, earth, particles, waves;
+        let currentSlide = 1;
+        const totalSlides = 8;
+
+        function init() {
+            // Scene
+            scene = new THREE.Scene();
+            scene.fog = new THREE.Fog(0x0f172a, 10, 50);
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 15;
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            // Lighting
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(ambientLight);
+
+            const pointLight = new THREE.PointLight(0xffffff, 1);
+            pointLight.position.set(10, 10, 10);
+            scene.add(pointLight);
+
+            const pointLight2 = new THREE.PointLight(0xef4444, 0.5);
+            pointLight2.position.set(-10, -10, 5);
+            scene.add(pointLight2);
+
+            // Create Earth
+            createEarth();
+
+            // Create particle system
+            createParticles();
+
+            // Create seismic waves
+            createWaves();
+
+            // Animation
+            animate();
+
+            // Event listeners
+            window.addEventListener('resize', onWindowResize);
+            document.getElementById('prev-btn').addEventListener('click', () => changeSlide(-1));
+            document.getElementById('next-btn').addEventListener('click', () => changeSlide(1));
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft') changeSlide(-1);
+                if (e.key === 'ArrowRight') changeSlide(1);
+            });
+
+            updateSlide();
+        }
+
+        function createEarth() {
+            const geometry = new THREE.SphereGeometry(5, 64, 64);
+            
+            // Create gradient material
+            const material = new THREE.ShaderMaterial({
+                uniforms: {
+                    time: { value: 0 }
+                },
+                vertexShader: `
+                    varying vec3 vNormal;
+                    varying vec3 vPosition;
+                    uniform float time;
+                    
+                    void main() {
+                        vNormal = normalize(normalMatrix * normal);
+                        vPosition = position;
+                        
+                        vec3 pos = position;
+                        float displacement = sin(pos.x * 2.0 + time) * cos(pos.y * 2.0 + time) * 0.1;
+                        pos += normal * displacement;
+                        
+                        gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
+                    }
+                `,
+                fragmentShader: `
+                    varying vec3 vNormal;
+                    varying vec3 vPosition;
+                    uniform float time;
+                    
+                    void main() {
+                        vec3 color1 = vec3(0.059, 0.286, 0.431); // Blue
+                        vec3 color2 = vec3(0.937, 0.620, 0.043); // Orange
+                        vec3 color3 = vec3(0.937, 0.267, 0.267); // Red
+                        
+                        float pattern = sin(vPosition.x * 3.0 + time * 0.5) * cos(vPosition.y * 3.0 + time * 0.5);
+                        float mixValue = (pattern + 1.0) * 0.5;
+                        
+                        vec3 color = mix(color1, color2, mixValue);
+                        color = mix(color, color3, sin(time * 0.3) * 0.3 + 0.3);
+                        
+                        // Fresnel effect
+                        float fresnel = pow(1.0 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 3.0);
+                        color += fresnel * vec3(0.3, 0.5, 1.0);
+                        
+                        gl_FragColor = vec4(color, 1.0);
+                    }
+                `,
+                wireframe: false
+            });
+
+            earth = new THREE.Mesh(geometry, material);
+            scene.add(earth);
+
+            // Add wireframe overlay
+            const wireframeGeometry = new THREE.SphereGeometry(5.1, 32, 32);
+            const wireframeMaterial = new THREE.MeshBasicMaterial({
+                color: 0xfbbf24,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.1
+            });
+            const wireframe = new THREE.Mesh(wireframeGeometry, wireframeMaterial);
+            earth.add(wireframe);
+        }
+
+        function createParticles() {
+            const geometry = new THREE.BufferGeometry();
+            const vertices = [];
+            const colors = [];
+
+            for (let i = 0; i < 2000; i++) {
+                const x = (Math.random() - 0.5) * 50;
+                const y = (Math.random() - 0.5) * 50;
+                const z = (Math.random() - 0.5) * 50;
+                vertices.push(x, y, z);
+
+                const color = new THREE.Color();
+                color.setHSL(Math.random() * 0.1 + 0.05, 1, 0.5);
+                colors.push(color.r, color.g, color.b);
+            }
+
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+            geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+
+            const material = new THREE.PointsMaterial({
+                size: 0.1,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.6,
+                blending: THREE.AdditiveBlending
+            });
+
+            particles = new THREE.Points(geometry, material);
+            scene.add(particles);
+        }
+
+        function createWaves() {
+            waves = new THREE.Group();
+            
+            for (let i = 0; i < 5; i++) {
+                const geometry = new THREE.RingGeometry(5 + i * 0.5, 5.2 + i * 0.5, 64);
+                const material = new THREE.MeshBasicMaterial({
+                    color: 0xef4444,
+                    transparent: true,
+                    opacity: 0.3 - i * 0.05,
+                    side: THREE.DoubleSide
+                });
+                const ring = new THREE.Mesh(geometry, material);
+                ring.rotation.x = Math.PI / 2;
+                waves.add(ring);
+            }
+            
+            scene.add(waves);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            const time = Date.now() * 0.001;
+
+            // Rotate earth
+            if (earth) {
+                earth.rotation.y += 0.002;
+                earth.rotation.x = Math.sin(time * 0.3) * 0.1;
+                earth.material.uniforms.time.value = time;
+            }
+
+            // Animate particles
+            if (particles) {
+                particles.rotation.y += 0.0005;
+                particles.rotation.x += 0.0003;
+            }
+
+            // Animate waves based on slide
+            if (waves) {
+                waves.children.forEach((ring, index) => {
+                    ring.scale.x = 1 + Math.sin(time * 2 + index * 0.5) * 0.1;
+                    ring.scale.y = 1 + Math.sin(time * 2 + index * 0.5) * 0.1;
+                    ring.material.opacity = currentSlide === 6 ? 0.3 - index * 0.05 : 0;
+                });
+            }
+
+            // Camera movement based on slide
+            camera.position.x = Math.sin(time * 0.2) * 2;
+            camera.position.y = Math.cos(time * 0.3) * 1;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function changeSlide(direction) {
+            const newSlide = currentSlide + direction;
+            if (newSlide >= 1 && newSlide <= totalSlides) {
+                currentSlide = newSlide;
+                updateSlide();
+            }
+        }
+
+        function updateSlide() {
+            // Hide all slides
+            document.querySelectorAll('.slide-content').forEach(slide => {
+                slide.classList.remove('active');
+            });
+
+            // Show current slide
+            const currentSlideElement = document.querySelector(`[data-slide="${currentSlide}"]`);
+            if (currentSlideElement) {
+                currentSlideElement.classList.add('active');
+            }
+
+            // Update indicator
+            document.getElementById('current-slide').textContent = currentSlide;
+            document.getElementById('total-slides').textContent = totalSlides;
+
+            // Update buttons
+            document.getElementById('prev-btn').disabled = currentSlide === 1;
+            document.getElementById('next-btn').disabled = currentSlide === totalSlides;
+
+            // Update 3D scene based on slide
+            updateSceneForSlide(currentSlide);
+        }
+
+        function updateSceneForSlide(slide) {
+            // Adjust camera and effects based on slide
+            switch(slide) {
+                case 1:
+                    camera.position.z = 15;
+                    break;
+                case 3:
+                    camera.position.z = 12;
+                    break;
+                case 5:
+                    camera.position.z = 18;
+                    break;
+                case 6:
+                    camera.position.z = 10;
+                    break;
+                default:
+                    camera.position.z = 15;
+            }
+        }
+
+        // Initialize
+        init();
+    </script>
+</body>
+</html>
